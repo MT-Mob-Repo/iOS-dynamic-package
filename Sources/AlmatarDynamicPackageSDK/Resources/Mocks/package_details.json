@@ -152,6 +152,7 @@
             "status": "allocated",
             "isMandatory": true,
             "hotelInfo": {
+              "hotelId": "191001",
               "imageUrl": "https://cdn.almatar.com/packages/six-flags-qiddiya/products/ritz-carlton.jpg",
               "starRating": 4.9,
               "tagline": "Palace-style luxury",

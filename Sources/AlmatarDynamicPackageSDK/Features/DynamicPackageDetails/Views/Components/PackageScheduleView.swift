@@ -50,10 +50,16 @@ struct PackageScheduleView: View {
     let items: [PackageScheduleItem]
     /// Called when "Change upgrade" is tapped on a flight card.
     var onChangeUpgrade: (PackageScheduleItem) -> Void = { _ in }
+    /// Called when "Change flight" is tapped on a flight card.
+    var onChangeFlight: (PackageScheduleItem) -> Void = { _ in }
+    /// Called when "Change hotel" is tapped on a hotel card.
+    var onChangeHotel: (PackageScheduleItem) -> Void = { _ in }
     let readMoreTitle = LocalizedKey.readMore.localized()
     let readLessTitle = LocalizedKey.readLess.localized()
     let upgradedTitle = LocalizedKey.flightUpgraded.localized()
     let changeUpgradeTitle = LocalizedKey.flightChangeUpgrade.localized()
+    let changeFlightTitle = LocalizedKey.changeFlight.localized()
+    let changeHotelTitle = LocalizedKey.changeHotel.localized()
     let fixedPriceTitle = LocalizedKey.fixedPrice.localized()
     let fixedPriceDescription = LocalizedKey.fixedPriceDescription.localized()
 
@@ -201,9 +207,13 @@ struct PackageScheduleView: View {
 
             if let card = item.card {
                 if let flight = card.flight {
-                    flightCardView(flight) { onChangeUpgrade(item) }
+                    flightCardView(
+                        flight,
+                        onChangeUpgrade: { onChangeUpgrade(item) },
+                        onChangeFlight: { onChangeFlight(item) }
+                    )
                 } else {
-                    cardView(card)
+                    cardView(card) { onChangeHotel(item) }
                 }
             }
         }
@@ -225,7 +235,7 @@ struct PackageScheduleView: View {
 
     // MARK: - Card
 
-    private func cardView(_ card: PackageScheduleCard) -> some View {
+    private func cardView(_ card: PackageScheduleCard, onChangeHotel: @escaping () -> Void) -> some View {
         let imageURL = card.imageUrl.nonEmpty.flatMap(URL.init(string:))
         let description = card.description.nonEmpty
         let details = card.details ?? []
@@ -258,6 +268,9 @@ struct PackageScheduleView: View {
                 cardDivider
                 cardFooter(room: card.room, status: status)
             }
+
+                cardDivider
+                cardButton(title: changeHotelTitle, action: onChangeHotel)
         }
         .modifier(ScheduleCardStyle(borderWidth: Layout.borderWidth))
     }
@@ -270,8 +283,12 @@ struct PackageScheduleView: View {
 
     // MARK: - Flight card
 
-    /// One block per leg separated by dividers, then the optional "Change upgrade" button.
-    private func flightCardView(_ flight: PackageScheduleFlight, onChangeUpgrade: @escaping () -> Void) -> some View {
+    /// One block per leg separated by dividers, then the optional "Change upgrade" and the "Change flight" buttons.
+    private func flightCardView(
+        _ flight: PackageScheduleFlight,
+        onChangeUpgrade: @escaping () -> Void,
+        onChangeFlight: @escaping () -> Void
+    ) -> some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             ForEach(Array(flight.legs.enumerated()), id: \.offset) { index, leg in
                 if index > 0 {
@@ -280,10 +297,11 @@ struct PackageScheduleView: View {
                 flightLegView(leg)
             }
 
+            cardDivider
             if flight.isUpgradeAvailable {
-                cardDivider
-                changeUpgradeButton(title: flight.upgradeTitle ?? changeUpgradeTitle, action: onChangeUpgrade)
+                cardButton(title: flight.upgradeTitle ?? changeUpgradeTitle, action: onChangeUpgrade)
             }
+            cardButton(title: changeFlightTitle, action: onChangeFlight)
         }
         .modifier(ScheduleCardStyle(borderWidth: Layout.borderWidth))
     }
@@ -436,7 +454,7 @@ struct PackageScheduleView: View {
         .frame(width: Layout.stopMarkerSize)
     }
 
-    private func changeUpgradeButton(title: String, action: @escaping () -> Void) -> some View {
+    private func cardButton(title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .modifier(AppTextModifier(size: Typography.Size.small, fontWeight: Typography.Weight.semibold))

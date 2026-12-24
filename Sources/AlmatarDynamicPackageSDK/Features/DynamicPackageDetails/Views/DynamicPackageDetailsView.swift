@@ -134,7 +134,9 @@ struct DynamicPackageDetailsView: View {
                                 title: viewModel.packageScheduleTitle,
                                 subTitle: viewModel.packageScheduleSubtitle,
                                 items: viewModel.packageScheduleItems,
-                                onChangeUpgrade: viewModel.changeUpgradeTapped
+                                onChangeUpgrade: viewModel.changeUpgradeTapped,
+                                onChangeFlight: viewModel.changeFlightTapped,
+                                onChangeHotel: viewModel.changeHotelTapped
                             )
                         }
                         if !viewModel.itineraryDays.isEmpty {

@@ -40,6 +40,8 @@ enum LocalizedKey: String {
     case flightTwoStops = "dynamic_package_details.two_stops"
     case flightStops = "dynamic_package_details.flight_stops"
     case flightChangeUpgrade = "dynamic_package_details.flight_change_upgrade"
+    case changeFlight = "dynamic_package_details.change_flight"
+    case changeHotel = "dynamic_package_details.change_hotel"
     case visitorDetails = "dynamic_package_details.visitor_details"
     case adults = "dynamic_package_details.adults"
     case children = "dynamic_package_details.children"

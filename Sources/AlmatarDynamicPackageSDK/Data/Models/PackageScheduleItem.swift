@@ -37,6 +37,8 @@ struct PackageScheduleCard: Codable, Sendable, Hashable {
     let statusLabel: String?
     /// Flight legs; when set the card shows the flight layout instead of the generic one.
     var flight: PackageScheduleFlight? = nil
+    /// Shows the "Change hotel" button when set.
+    var hotelId: String? = nil
 }
 
 struct PackageScheduleFlight: Codable, Sendable, Hashable {

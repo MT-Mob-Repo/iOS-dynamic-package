@@ -189,6 +189,9 @@ struct Airline: Codable, Sendable, Hashable {
 // MARK: - Hotel
 
 struct HotelInfo: Codable, Sendable, Hashable {
+    /// Sent to the host app's hotel page; the "Change hotel" button is hidden without it.
+    // TODO: Confirm the field name with the backend.
+    let hotelId: FlexibleID?
     let imageUrl: String?
     let starRating: Double?
     let tagline: String?

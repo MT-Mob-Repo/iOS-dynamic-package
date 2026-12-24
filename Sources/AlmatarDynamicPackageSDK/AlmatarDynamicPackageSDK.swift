@@ -138,7 +138,9 @@ public final class AlmatarDynamicPackageSDK {
             },
             onPaymentFinished: { [weak self] orderId in
                 self?.presentPackageBookingConfirmation(id: orderId)
-            }
+            },
+            showFlightSearch: { [weak self] criteria in await self?.showFlightSearch(criteria: criteria) },
+            showHotelDetails: { [weak self] hotelId in await self?.showHotelDetails(hotelId: hotelId) }
         )
         return DynamicPackageDetailsView(viewModel: viewModel)
             .environment(\.layoutDirection, configuration.language.layoutDirection)

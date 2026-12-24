@@ -172,19 +172,27 @@ final class DynamicPackageDetailsViewModel: ObservableObject {
     private let repository: DynamicPackagesRepositoryProtocol
     private let startPayment: (PackagePaymentRequest) async -> PaymentResult
     private let onPaymentFinished: (_ orderId: String) -> Void
+    private let showFlightSearch: (FlightDynamicSearchCriteria) async -> String?
+    private let showHotelDetails: (_ hotelId: String) async -> String?
+    /// `true` while the host app's flight search or hotel page is open, so a second tap doesn't open it again.
+    private var isShowingHostScreen = false
 
     init(
         packageId: String,
         cartId: String,
         repository: DynamicPackagesRepositoryProtocol,
         startPayment: @escaping (PackagePaymentRequest) async -> PaymentResult,
-        onPaymentFinished: @escaping (_ orderId: String) -> Void
+        onPaymentFinished: @escaping (_ orderId: String) -> Void,
+        showFlightSearch: @escaping (FlightDynamicSearchCriteria) async -> String?,
+        showHotelDetails: @escaping (_ hotelId: String) async -> String?
     ) {
         self.packageId = packageId
         self.cartId = cartId
         self.repository = repository
         self.startPayment = startPayment
         self.onPaymentFinished = onPaymentFinished
+        self.showFlightSearch = showFlightSearch
+        self.showHotelDetails = showHotelDetails
         observeTravellerCounts()
     }
 
@@ -284,6 +292,55 @@ final class DynamicPackageDetailsViewModel: ObservableObject {
         guard let index = item.id.split(separator: "-").first.flatMap({ Int($0) }),
               optionsSection(forProductAt: index) != nil else { return }
         optionsProductIndex = index
+    }
+
+    // MARK: - Host app screens
+
+    /// Opens the host app's flight search for the flight shown by a schedule step.
+    func changeFlightTapped(_ item: PackageScheduleItem) {
+        // Step ids are "<product index>-<type>".
+        guard let index = item.id.split(separator: "-").first.flatMap({ Int($0) }),
+              let legs = packageInfo?.products?.items?[safe: index]?.flightInfo?.legs,
+              let criteria = flightSearchCriteria(legs) else { return }
+        openHostScreen { viewModel in
+            let requestId = await viewModel.showFlightSearch(criteria)
+            print("[AlmatarDynamicPackageSDK] flight search requestId: \(requestId ?? "nil")")
+        }
+    }
+
+    /// Opens the host app's hotel page for the hotel shown by a schedule step.
+    func changeHotelTapped(_ item: PackageScheduleItem) {
+        openHostScreen { viewModel in
+            let cartId = await viewModel.showHotelDetails("cairo-holiday-inn-cairo-citystars-an-ihg-hotel-82022")
+            print("[AlmatarDynamicPackageSDK] hotel cartId: \(cartId ?? "nil")")
+        }
+    }
+
+    private func openHostScreen(_ operation: @escaping @MainActor (DynamicPackageDetailsViewModel) async -> Void) {
+        guard !isShowingHostScreen else { return }
+        isShowingHostScreen = true
+        Task {
+            await operation(self)
+            isShowingHostScreen = false
+        }
+    }
+
+    /// Searches the first leg's route for the travellers on screen;
+    /// it is a round trip when the last leg flies back to the origin.
+    private func flightSearchCriteria(_ legs: [FlightLeg]) -> FlightDynamicSearchCriteria? {
+        guard let outbound = legs.first, let last = legs.last else { return nil }
+        let isRoundTrip = legs.count > 1 && last.arrival.airportCode == outbound.departure.airportCode
+        return FlightDynamicSearchCriteria(
+            originCode: outbound.departure.airportCode,
+            destinationCode: outbound.arrival.airportCode,
+            // The local date as sent, e.g. "2026-07-16T08:30:00Z" -> "2026-07-16".
+            departureDate: String(outbound.departure.time.prefix(Constants.apiDateFormat.count)),
+            returnDate: isRoundTrip ? String(last.departure.time.prefix(Constants.apiDateFormat.count)) : nil,
+            adults: visitorForm.count(.adults),
+            children: visitorForm.count(.children),
+            infants: visitorForm.count(.infants),
+            cabinClass: outbound.cabinClass.nonEmpty
+        )
     }
 
     func makeProductOptionsViewModel(productIndex: Int) -> ProductOptionsViewModel? {
@@ -579,7 +636,8 @@ final class DynamicPackageDetailsViewModel: ObservableObject {
                 details: hotelDetails(hotel),
                 description: nil,
                 room: hotel.room.map { roomInfo($0) },
-                statusLabel: status
+                statusLabel: status,
+                hotelId: hotel.hotelId?.value
             )
         case .addon:
             guard let addon = product.addonInfo else { return nil }

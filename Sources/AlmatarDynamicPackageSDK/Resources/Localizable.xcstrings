@@ -1522,6 +1522,42 @@
         }
       }
     },
+    "dynamic_package_details.change_flight" : {
+      "comment" : "Secondary button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيير الرحلة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change flight"
+          }
+        }
+      }
+    },
+    "dynamic_package_details.change_hotel" : {
+      "comment" : "Secondary button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيير الفندق"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change hotel"
+          }
+        }
+      }
+    },
     "dynamic_package_details.flight_change_upgrade" : {
       "comment" : "Secondary button",
       "extractionState" : "manual",
