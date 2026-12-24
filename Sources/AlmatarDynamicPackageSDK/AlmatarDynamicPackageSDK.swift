@@ -20,7 +20,8 @@ public final class AlmatarDynamicPackageSDK {
     /// The host app is responsible for dismissing the presented flow.
     public var onDismiss: (() -> Void)?
 
-    /// Runs the host app's payment flow when the user taps "Go to payment".
+    /// Runs the host app's payment flow when the user taps "Go to payment",
+    /// and shows the host app's flight search and hotel page.
     /// Held weakly, so the host app must keep a strong reference to it.
     public weak var delegate: AlmatarDynamicPackageSDKProtocol?
 
@@ -290,6 +291,34 @@ public final class AlmatarDynamicPackageSDK {
                 cancellationTiers: request.cancellationTiers
             ) { result in
                 continuation.resume(returning: result)
+            }
+        }
+    }
+
+    // MARK: - Host App Screens
+
+    /// Opens the host app's flight search and waits for the request id; `nil` when the user closed it.
+    func showFlightSearch(criteria: FlightDynamicSearchCriteria) async -> String? {
+        guard let delegate else {
+            assertionFailure("Set AlmatarDynamicPackageSDK.shared.delegate to show the flight search.")
+            return nil
+        }
+        return await withCheckedContinuation { continuation in
+            delegate.showFlightSearch(criteria: criteria) { requestId in
+                continuation.resume(returning: requestId)
+            }
+        }
+    }
+
+    /// Opens the host app's hotel page and waits for the cart id; `nil` when the user closed it.
+    func showHotelDetails(hotelId: String) async -> String? {
+        guard let delegate else {
+            assertionFailure("Set AlmatarDynamicPackageSDK.shared.delegate to show the hotel page.")
+            return nil
+        }
+        return await withCheckedContinuation { continuation in
+            delegate.showHotelDetails(hotelId: hotelId) { cartId in
+                continuation.resume(returning: cartId)
             }
         }
     }

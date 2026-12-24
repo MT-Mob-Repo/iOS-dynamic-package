@@ -90,6 +90,13 @@ sdk.onDismiss = { /* close the package flow */ }
 
 `paymentHandler` conforms to `AlmatarDynamicPackageSDKProtocol`. In `startPayment(bookingId:paymentId:amountInSar:productType:cancellationTiers:completion:)` it opens the payment screen and calls `completion` with `.success(.success)`, `.success(.pending)`, `.success(.failed)` or `.failure(…)`. On success the SDK presents the Booking Confirmation.
 
+The same delegate shows the two screens the app owns. Call each `completion` exactly once, with `nil` when the user closes the screen without choosing:
+
+| Method | The app shows | `completion` receives |
+|--------|---------------|-----------------------|
+| `showFlightSearch(criteria:completion:)` | Its flight search, for a `FlightDynamicSearchCriteria` | The request id |
+| `showHotelDetails(hotelId:completion:)` | Its single hotel page | The cart id |
+
 ---
 
 ## Example App

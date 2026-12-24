@@ -5,7 +5,8 @@
 
 import Foundation
 
-/// Implemented by the host app to run its own payment flow for a package booking.
+/// Implemented by the host app to run its own payment flow for a package booking,
+/// and to show its own flight search and hotel page.
 /// Set it on `AlmatarDynamicPackageSDK.shared.delegate`.
 public protocol AlmatarDynamicPackageSDKProtocol: AnyObject {
     /// Opens the host app's payment screen and reports the outcome through `completion`.
@@ -19,6 +20,22 @@ public protocol AlmatarDynamicPackageSDKProtocol: AnyObject {
         productType: String,
         cancellationTiers: [CancellationPolicyTier]?,
         completion: @escaping (AlmatarDynamicPackageSDK.PaymentResult) -> Void
+    )
+
+    /// Opens the host app's flight search for `criteria`.
+    /// - Parameter completion: Call exactly once, on any thread, with the request id of the search,
+    ///   or `nil` when the user closes the screen without choosing.
+    func showFlightSearch(
+        criteria: FlightDynamicSearchCriteria,
+        completion: @escaping (_ requestId: String?) -> Void
+    )
+
+    /// Opens the host app's single hotel page.
+    /// - Parameter completion: Call exactly once, on any thread, with the cart id,
+    ///   or `nil` when the user closes the screen without choosing.
+    func showHotelDetails(
+        hotelId: String,
+        completion: @escaping (_ cartId: String?) -> Void
     )
 }
 
